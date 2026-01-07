@@ -1,0 +1,2223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">          
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume-JD Matcher | AI-Powered Resume Scanner</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">    
+</head>
+<body>
+<div class="container">
+
+    <!-- ================= HEADER ================= -->
+    <header>
+    <div class="logo-container">
+        <img src="logo.jpg" alt="Company Logo" class="logo">
+    </div>
+    <div class="header-text">
+        <h1>Resume–JD Matcher</h1>
+        <p>Compare multiple resumes against one Job Description</p>
+    </div>
+</header>
+    <div class="main-content">
+
+       <!-- ================= JD UPLOAD SECTION ================= -->
+<div class="upload-section">
+    <h2>Job Description</h2>
+    
+    <!-- Tabs for different input methods -->
+    <div class="tabs">
+        <button class="tab-button active" onclick="openTab(event, 'textInput')">Enter Job Description</button>
+        <button class="tab-button" onclick="openTab(event, 'fileUpload')">Upload JD Document</button>
+    </div>
+    
+    <!-- Text Input Tab -->
+    <div id="textInput" class="tab-content" style="display: block;">
+        <div class="input-row">
+            <div class="input-group">
+                <label for="jobTitle">Job Title*</label>
+                <input type="text" id="jobTitle" placeholder="e.g., Senior Software Engineer" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="jobLocation">Job Location(s)</label>
+                <input 
+                    type="text" 
+                    id="jobLocation" 
+                    placeholder="e.g., New York, NY or Remote"
+                >
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-group">
+                <label for="minExperience">Minimum Experience (Years)</label>
+                <input 
+                    type="number" 
+                    id="minExperience" 
+                    min="0" 
+                    step="0.5" 
+                    placeholder="e.g., 3"
+                >
+            </div>
+            
+            <div class="input-group">
+                <label for="maxExperience">Maximum Experience (Years)</label>
+                <input 
+                    type="number" 
+                    id="maxExperience" 
+                    min="0" 
+                    step="0.5" 
+                    placeholder="e.g., 5"
+                >
+            </div>
+        </div>
+        
+        <div class="input-row">
+            <div class="input-group">
+                <label for="minSalary">Annual Salary Range (Min)</label>
+                <div class="input-with-symbol">
+                    <span class="input-symbol">$</span>
+                    <input 
+                        type="number" 
+                        id="minSalary" 
+                        min="0" 
+                        placeholder="e.g., 80000"
+                    >
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="maxSalary">Annual Salary Range (Max)</label>
+                <div class="input-with-symbol">
+                    <span class="input-symbol">$</span>
+                    <input 
+                        type="number" 
+                        id="maxSalary" 
+                        min="0" 
+                        placeholder="e.g., 120000"
+                    >
+                </div>
+            </div>
+        </div>
+        
+        <div class="input-group">
+            <label for="jobDescription">Job Description*</label>
+            <textarea 
+                id="jobDescription" 
+                rows="6" 
+                placeholder="Paste the job description here..." 
+                required
+            ></textarea>
+        </div>
+        
+        <div class="input-group">
+            <label for="requiredSkills">Required Skills (comma separated)</label>
+            <input 
+                type="text" 
+                id="requiredSkills" 
+                placeholder="e.g., JavaScript, React, Node.js, AWS"
+            >
+        </div>
+        <div id="fileName" class="file-name"></div>
+            <div class="form-actions" style="margin-top: 20px;">
+                <button type="button" id="createJdBtn" class="create-jd-btn">
+                    <span class="btn-icon">+</span> Create JD
+                </button>
+                <div id="successMessage" class="success-message" style="display: none;">
+                    <svg class="success-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <span>Job Description created successfully!</span>
+                </div>
+            </div>
+    </div>
+
+    
+    <!-- File Upload Tab -->
+    <div id="fileUpload" class="tab-content">
+        <div class="file-upload-container">
+            <div class="file-upload-box" id="jdFileUpload">
+                <img src="jd.png" alt="Upload" class="upload-icon">
+                <p>Drag & drop your job description file here or <span>browse</span></p>
+                <p class="file-types">Supported formats: PDF, DOCX, DOC, TXT (Max 5MB)</p>
+                <input type="file" id="jdFile" accept=".pdf,.doc,.docx,.txt" style="display: none;">
+            </div>
+            
+        </div>
+    </div>
+</div>
+        <!-- ================= RESUME UPLOAD ================= -->
+        <div class="card">
+            <h2 class="card-title">
+                <span class="icon">📂</span>
+                Upload Resume Folder
+            </h2>
+
+            <div class="file-upload-area" id="resumeDropZone">
+                <div class="file-upload-icon">📁</div>
+                <div class="file-upload-text">Upload multiple resumes</div>
+                <div class="file-upload-hint">PDF only (folder allowed)</div>
+                <div class="file-name" id="resumeFileName" style="display:none;"></div>
+            </div>
+
+            <input
+                type="file"
+                id="resumeInput"
+                accept=".pdf,.doc,.docx,.txt"
+                multiple
+                webkitdirectory
+                directory
+            >
+        </div>
+
+        <!-- ================= ANALYZE BUTTON ================= -->
+        <div class="card" style="grid-column:1/-1;">
+            <button class="btn btn-primary" id="analyzeBtn">
+                <span id="btnText">🔍 Analyze Match</span>
+                <div class="spinner" id="spinner" style="display:none;"></div>
+            </button>
+            <div class="error-message" id="errorMessage"></div>
+        </div>
+        
+        <!-- AI Analytics Section - Initially Hidden -->
+        <div id="aiAnalyticsSection" style="display: none; grid-column: 1 / -1;">
+            <div class="dashboard-section1" id="mainDashboard" style=" 
+                display: grid;
+                grid-template-columns: 1.5fr 1fr;
+                gap: 25px;
+                margin: 0 auto 30px;
+                max-width: 1400px;
+                width: 95%;
+            ">
+                <!-- Left Column - Placeholder for future content -->
+                <div>
+                    <div class="metrics-grid" style="
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        align-content: start;
+    ">
+        <!-- Total Resumes Card -->
+        <div class="dashboard-card" style="
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        ">
+            <div class="dashboard-icon" style="
+                width: 50px;
+                height: 50px;
+                background: #e8f0fe;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 15px;
+                color: #1a56db;
+                font-size: 24px;
+            ">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="dashboard-value" style="
+                font-size: 28px;
+                font-weight: 700;
+                color: #1a293b;
+                margin-bottom: 5px;
+            " id="total-resumes">0</div>
+            <div class="dashboard-label" style="
+                color: #64748b;
+                font-size: 14px;
+                font-weight: 500;
+            ">Total Resumes</div>
+        </div>
+
+        <!-- Eligible Resumes Card -->
+        <div class="dashboard-card" style="
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        ">
+            <div class="dashboard-icon" style="
+                width: 50px;
+                height: 50px;
+                background: #ecfdf5;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 15px;
+                color: #10b981;
+                font-size: 24px;
+            ">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="dashboard-value" style="
+                font-size: 28px;
+                font-weight: 700;
+                color: #10b981;
+                margin-bottom: 5px;
+            " id="eligible-resumes">0</div>
+            <div class="dashboard-label" style="
+                color: #64748b;
+                font-size: 14px;
+                font-weight: 500;
+            ">Eligible</div>
+        </div>
+
+        <!-- Not Eligible Resumes Card -->
+        <div class="dashboard-card" style="
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        ">
+            <div class="dashboard-icon" style="
+                width: 50px;
+                height: 50px;
+                background: #fef2f2;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 15px;
+                color: #ef4444;
+                font-size: 24px;
+            ">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <div class="dashboard-value" style="
+                font-size: 28px;
+                font-weight: 700;
+                color: #ef4444;
+                margin-bottom: 5px;
+            " id="not-eligible-resumes">0</div>
+            <div class="dashboard-label" style="
+                color: #64748b;
+                font-size: 14px;
+                font-weight: 500;
+            ">Not Eligible</div>
+        </div>
+
+        <!-- Top Score Card -->
+        <div class="dashboard-card" style="
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            min-height: 180px;
+        ">
+            <div class="dashboard-icon" style="
+                width: 50px;
+                height: 50px;
+                background: #f0f9ff;
+                border-radius: 12px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                margin: 0 auto 15px;
+                color: #0ea5e9;
+                font-size: 24px;
+            ">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <div class="dashboard-value" style="
+                font-size: 28px;
+                font-weight: 700;
+                color: #0ea5e9;
+                margin-bottom: 5px;
+            " id="top-score">0%</div>
+            <div class="dashboard-label" style="
+                color: #64748b;
+                font-size: 14px;
+                font-weight: 500;
+            ">Top Score</div>
+        </div>
+    </div>
+
+                </div>
+                
+                <!-- Right Column - AI Analytics Box -->
+                <div class="ai-analytics-box" style="
+                    background: white;
+                    border-radius: 12px;
+                    padding: 25px;
+                    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+                    position: sticky;
+                    top: 20px;
+                ">
+
+                    <div class="ai-analytics-header" style="
+                        margin-bottom: 20px;
+                        padding-bottom: 15px;
+                        border-bottom: 1px solid #f1f5f9;
+                    ">
+                        <h3 style="
+                            margin: 0;
+                            color: #1e293b;
+                            font-size: 18px;
+                            font-weight: 600;
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                        ">
+                            <i class="fas fa-robot" style="color: #4f46e5;"></i>
+                            AI Analytics
+                        </h3>
+                    </div>
+
+                    <div class="ai-queries-container" style="margin-bottom: 20px;">
+                        <!-- Clickable Query Buttons -->
+                        <div style="margin-bottom: 15px; display: flex; flex-direction: column; gap: 10px;">
+                            <button onclick="setQuery('Show me candidates with 5+ years of experience in Java and Spring Boot')" 
+                                    style="
+                                        width: 100%;
+                                        text-align: left;
+                                        padding: 10px 15px;
+                                        background: #f8fafc;
+                                        border: 1px solid #e2e8f0;
+                                        border-radius: 6px;
+                                        color: #475569;
+                                        font-size: 14px;
+                                        cursor: pointer;
+                                        transition: all 0.2s;
+                                    "
+                                    onmouseover="this.style.background='#f1f5f9'"
+                                    onmouseout="this.style.background='#f8fafc'">
+                                Show me candidates with 5+ years of experience in Java and Spring Boot
+                            </button>
+                            
+                            <button onclick="setQuery('Find candidates with React and Node.js experience')" 
+                                    style="
+                                        width: 100%;
+                                        text-align: left;
+                                        padding: 10px 15px;
+                                        background: #f8fafc;
+                                        border: 1px solid #e2e8f0;
+                                        border-radius: 6px;
+                                        color: #475569;
+                                        font-size: 14px;
+                                        cursor: pointer;
+                                        transition: all 0.2s;
+                                    "
+                                    onmouseover="this.style.background='#f1f5f9'"
+                                    onmouseout="this.style.background='#f8fafc'">
+                                Find candidates with React and Node.js experience
+                            </button>
+                            
+                            <button onclick="setQuery('Show candidates with cloud experience (AWS/Azure/GCP)')" 
+                                    style="
+                                        width: 100%;
+                                        text-align: left;
+                                        padding: 10px 15px;
+                                        background: #f8fafc;
+                                        border: 1px solid #e2e8f0;
+                                        border-radius: 6px;
+                                        color: #475569;
+                                        font-size: 14px;
+                                        cursor: pointer;
+                                        transition: all 0.2s;
+                                        margin-bottom: 15px;
+                                    "
+                                    onmouseover="this.style.background='#f1f5f9'"
+                                    onmouseout="this.style.background='#f8fafc'">
+                                Show candidates with cloud experience (AWS/Azure/GCP)
+                            </button>
+                        </div>
+
+                        <!-- Single Search Box -->
+                        <div class="search-container" style="margin-top: 15px; display: flex; gap: 10px;">
+    <input 
+        type="text" 
+        id="aiSearchQuery" 
+        placeholder="Search for skills, experience, education..." 
+        style="flex: 1; padding: 10px 15px; border: 1px solid #e2e8f0; border-radius: 6px;"
+    >
+    <button 
+    id="analyzeQueryBtn" 
+    class="analyze-btn"
+    type="button" 
+    onclick="analyzeResumes(event)"
+>
+    <i class="fas fa-search"></i> Analyze
+</button>
+<div id="successMessage" class="success-message">
+    <span class="success-icon">✓</span>
+    <span class="success-text">Operation completed successfully</span>
+</div>
+</div>
+    <script>
+        function setQuery(query) {
+            document.getElementById('aiSearchQuery').value = query;
+        }
+                        
+       // Function to filter table rows based on search query
+function filterTableRows(query) {
+    if (!query) {
+        // Show all rows if no query
+        document.querySelectorAll('.results-table tbody tr').forEach(row => {
+            row.style.display = '';
+        });
+        updateResultsCount();
+        return;
+    }
+
+    const searchTerm = query.toLowerCase().trim();
+    const terms = searchTerm.split(' ').filter(term => term.length > 0);
+    let matchCount = 0;
+
+    document.querySelectorAll('.results-table tbody tr').forEach(row => {
+        const cells = row.getElementsByTagName('td');
+        let rowText = '';
+        
+        // Get text from all cells except the last one (Action column)
+        for (let i = 0; i < cells.length - 1; i++) {
+            rowText += ' ' + cells[i].textContent.toLowerCase();
+        }
+        
+        const isMatch = terms.every(term => rowText.includes(term));
+        
+        if (isMatch) {
+            row.style.display = '';
+            matchCount++;
+        } else {
+            row.style.display = 'none';
+        }
+    });
+
+    updateResultsCount(matchCount);
+    return matchCount;
+}
+
+// Function to update the results count in the heading
+function updateResultsCount(count) {
+    const heading = document.querySelector('.results-section h2');
+    if (!heading) return;
+    
+    if (count !== undefined) {
+        heading.textContent = `Ranked Resume Results (${count} matches)`;
+    } else {
+        const visibleRows = document.querySelectorAll('.results-table tbody tr:not([style*="display: none"])').length;
+        heading.textContent = `Ranked Resume Results (${visibleRows} matches)`;
+    }
+}
+
+// Update the search button click handler
+document.getElementById('analyzeQueryBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    const query = document.getElementById('aiSearchQuery').value.trim();
+    const matchCount = filterTableRows(query);
+    
+    if (query && matchCount === 0) {
+        showError('No matching resumes found. Try different keywords.');
+    } else if (query) {
+        showSuccessMessage(`Found ${matchCount} matching resumes`);
+    }
+});
+
+// Add event listener for Enter key in search input
+document.getElementById('aiSearchQuery').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') {
+        document.getElementById('analyzeQueryBtn').click();
+    } else if (e.key === 'Escape') {
+        this.value = '';
+        filterTableRows('');
+    }
+});
+
+// Add clear search button
+function addClearSearchButton() {
+    const searchContainer = document.querySelector('.search-container');
+    if (!searchContainer || document.getElementById('clearSearchBtn')) return;
+    
+    const clearBtn = document.createElement('button');
+    clearBtn.id = 'clearSearchBtn';
+    clearBtn.className = 'clear-search-btn';
+    clearBtn.innerHTML = '<i class="fas fa-times"></i> Clear';
+    clearBtn.onclick = function() {
+        document.getElementById('aiSearchQuery').value = '';
+        filterTableRows('');
+    };
+    
+    searchContainer.appendChild(clearBtn);
+}
+
+// Initialize when the page loads
+document.addEventListener('DOMContentLoaded', function() {
+    addClearSearchButton();
+    updateResultsCount(); // Initial count
+});
+                        </script>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ================= RESULTS ================= -->
+        <div class="results-section" id="resultsSection">
+
+            <div class="card">
+                <h2 class="card-title">🏆 Ranked Resume Results</h2>
+
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Resume</th>
+                            <th>Match %</th>
+                            <th>Skills</th>
+                            <th>Experience</th>
+                            <th>Education</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    
+                    <tbody id="resultTable"></tbody>
+                </table>
+             
+            </div>
+
+        </div>
+
+    </div>
+</div>
+<!-- ================= FULL SCREEN REPORT ================= -->
+<div id="fullReport" style="
+  display:none;
+  min-height:100vh;
+  background:#f9fafb;
+  padding:30px;
+">
+  <div id="reportContent" style="margin-top:25px;"></div>
+
+</div>
+
+
+
+<!-- ================= SCRIPT ================= -->
+<script>
+/* ---------- ELEMENTS ---------- */
+const jdDropZone = document.getElementById('jdDropZone');
+const jdInput = document.getElementById('jdInput');
+const jdFileName = document.getElementById('jdFileName');
+
+const resumeDropZone = document.getElementById('resumeDropZone');
+const resumeInput = document.getElementById('resumeInput');
+const resumeFileName = document.getElementById('resumeFileName');
+
+const analyzeBtn = document.getElementById('analyzeBtn');
+const btnText = document.getElementById('btnText');
+const spinner = document.getElementById('spinner');
+const errorMessage = document.getElementById('errorMessage');
+
+const resultsSection = document.getElementById('resultsSection');
+const resultTable = document.getElementById('resultTable');
+
+/* ---------- STATE ---------- */
+let selectedJD = null;
+let selectedResumes = [];
+let currentPage = 1;
+const resultsPerPage = 10;
+let allResults = [];
+
+/* ---------- JD UPLOAD ---------- */
+// Tab functionality
+function openTab(evt, tabName) {
+    // Hide all tab content
+    const tabContents = document.getElementsByClassName('tab-content');
+    for (let i = 0; i < tabContents.length; i++) {
+        tabContents[i].style.display = 'none';
+    }
+    
+    // Remove active class from all tab buttons
+    const tabButtons = document.getElementsByClassName('tab-button');
+    for (let i = 0; i < tabButtons.length; i++) {
+        tabButtons[i].classList.remove('active');
+    }
+    
+    // Show the current tab and add active class to the button
+    document.getElementById(tabName).style.display = 'block';
+    evt.currentTarget.classList.add('active');
+}
+
+// File upload handling
+document.getElementById('jdFileUpload').addEventListener('click', function() {
+    document.getElementById('jdFile').click();
+});
+
+document.getElementById('jdFile').addEventListener('change', function(e) {
+    const fileName = e.target.files[0]?.name || 'No file selected';
+    document.getElementById('fileName').textContent = fileName;
+});
+
+// Drag and drop functionality
+const uploadBox = document.getElementById('jdFileUpload');
+const fileInput = document.getElementById('jdFile');
+
+['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+    uploadBox.addEventListener(eventName, preventDefaults, false);
+});
+// Add this function with your other JD upload related functions
+function handleJD(file) {
+    if (!file) return;
+    selectedJD = file;
+    document.getElementById('fileName').textContent = '📄 ' + file.name;
+    hideError();
+}
+
+// Update the file input change event to use the handleJD function
+document.getElementById('jdFile').addEventListener('change', function(e) {
+    if (e.target.files.length) {
+        handleJD(e.target.files[0]);
+    }
+});
+
+function preventDefaults(e) {
+    e.preventDefault();
+    e.stopPropagation();
+}
+
+['dragenter', 'dragover'].forEach(eventName => {
+    uploadBox.addEventListener(eventName, highlight, false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    uploadBox.addEventListener(eventName, unhighlight, false);
+});
+
+function highlight() {
+    uploadBox.classList.add('highlight');
+}
+
+function unhighlight() {
+    uploadBox.classList.remove('highlight');
+}
+
+uploadBox.addEventListener('drop', handleDrop, false);
+
+function handleDrop(e) {
+    const dt = e.dataTransfer;
+    const files = dt.files;
+    if (files.length) {
+        fileInput.files = files;
+        document.getElementById('fileName').textContent = files[0].name;
+    }
+}
+/* ---------- RESUME UPLOAD ---------- */
+resumeDropZone.onclick = () => resumeInput.click();
+resumeInput.onchange = e => handleResumes(e.target.files);
+
+resumeDropZone.ondragover = e => { e.preventDefault(); resumeDropZone.classList.add('dragover'); };
+resumeDropZone.ondragleave = () => resumeDropZone.classList.remove('dragover');
+resumeDropZone.ondrop = e => {
+    e.preventDefault();
+    resumeDropZone.classList.remove('dragover');
+    handleResumes(e.dataTransfer.files);
+};
+
+function handleResumes(files) {
+    const validFiles = [...files].filter(f => {
+        const ext = f.name.split('.').pop().toLowerCase();
+        return ['pdf', 'doc', 'docx'].includes(ext);
+    });
+    
+    if (validFiles.length === 0) {
+        showError('Please upload PDF or Word documents only');
+        return;
+    }
+    selectedResumes = validFiles;
+    resumeFileName.textContent = `📂 ${validFiles.length} files selected`;
+    resumeFileName.style.display = 'inline-block';
+    hideError();
+}
+
+/* ---------- ANALYZE ---------- */
+// Update the analyze button click handler
+document.getElementById('analyzeBtn').onclick = async function() {
+    // Show loading state
+    setLoading(true);
+    hideError();
+
+    // Check if JD exists (either through file upload or form input)
+    const jobTitle = document.getElementById('jobTitle').value;
+    const jobDescription = document.getElementById('jobDescription').value;
+    
+    if (!selectedJD && (!jobTitle || !jobDescription)) {
+        showError('Please create or upload a job description first');
+        setLoading(false);
+        return;
+    }
+
+    if (selectedResumes.length === 0) {
+        showError('Please upload at least one resume');
+        setLoading(false);
+        return;
+    }
+    
+    // Show the AI Analytics section after successful validation
+    document.getElementById('aiAnalyticsSection').classList.add('visible');
+    document.querySelector('.dashboard-section1').classList.add('visible');
+
+    // If JD was created through form but not yet set in selectedJD
+    let jdToUse = selectedJD;
+    if (!jdToUse && jobTitle && jobDescription) {
+        const jdText = `Job Title: ${jobTitle}\nJob Description:\n${jobDescription}`;
+        const jdBlob = new Blob([jdText], { type: 'text/plain' });
+        jdToUse = new File([jdBlob], 'job_description.txt', { type: 'text/plain' });
+    }
+
+    try {
+        // Create FormData object
+        const formData = new FormData();
+        formData.append('jd', jdToUse);
+        
+        // Add all resume files
+        selectedResumes.forEach((resume, index) => {
+            formData.append('resumes', resume);
+        });
+
+        console.log('Starting matching process...');
+        
+        // Send to server for matching
+        const response = await fetch('/match', {
+            method: 'POST',
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error(`Server returned ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        if (data.success) {
+            console.log('Matching completed successfully');
+            renderResults(data.results);
+            // Show dashboard after successful analysis
+            document.querySelector('.dashboard-section1').classList.add('visible');
+        } else {
+            throw new Error(data.error || 'Failed to analyze resumes');
+        }
+        
+    } catch (error) {
+        console.error('Matching error:', error);
+        showError('Failed to process matching: ' + (error.message || 'Unknown error'));
+    } finally {
+        setLoading(false);
+    }
+};
+/* ---------- RENDER TABLE ---------- */
+function renderResults(results) {
+    allResults = results; // Store all results for pagination
+    currentPage = 1; // Reset to first page when new results come in
+    updateResultsDisplay();
+}
+
+function updateResultsDisplay() {
+    resultsSection.classList.add('visible');
+    resultTable.innerHTML = '';
+    // Calculate dashboard values
+    const totalResumes = allResults.length;
+    const eligibleResumes = allResults.filter(r => r.matchPercent >= 70).length;
+    const notEligibleResumes = totalResumes - eligibleResumes;
+    const topScore = totalResumes > 0 ? Math.max(...allResults.map(r => r.matchPercent)) : 0;
+    // Update dashboard values
+    document.getElementById('total-resumes').textContent = totalResumes;
+    document.getElementById('eligible-resumes').textContent = eligibleResumes;
+    document.getElementById('not-eligible-resumes').textContent = notEligibleResumes;
+    document.getElementById('top-score').textContent = `${topScore}%`;
+    // Rest of the existing code...
+    const startIndex = (currentPage - 1) * resultsPerPage;
+    const endIndex = startIndex + resultsPerPage;
+    const paginatedResults = allResults.slice(startIndex, endIndex);
+    const totalPages = Math.ceil(allResults.length / resultsPerPage);
+    // Update the displayed results
+    paginatedResults.forEach((r, i) => {
+        const originalIndex = allResults.findIndex(res => res.resumeName === r.resumeName);
+        const row = document.createElement('tr');
+        if (i === 0) row.classList.add('top-match');
+        
+        row.innerHTML = `
+            <td>${originalIndex + 1}</td>
+            <td>${originalIndex === 0 ? '🏆 ' : ''}${r.resumeName}</td>
+            <td>
+                <div style="position: relative; width: 50px; height: 50px; margin: 0 auto;">
+                    <svg width="50" height="50" viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="18" fill="none" stroke="#e5e7eb" stroke-width="4"/>
+                        <circle cx="22" cy="22" r="18" fill="none" stroke="#1a56db" stroke-width="4" 
+                                stroke-linecap="round" stroke-dasharray="113" 
+                                stroke-dashoffset="${113 - (r.matchPercent * 1.13)}" 
+                                transform="rotate(-90 22 22)"/>
+                        <text x="22" y="26" text-anchor="middle" font-size="12" font-weight="600" fill="#1a56db">
+                            ${r.matchPercent}%
+                        </text>
+                    </svg>
+                </div>
+            </td>
+            <td>
+                <div style="position: relative; width: 40px; height: 40px; margin: 0 auto;">
+                    <svg width="40" height="40" viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#4f46e5" stroke-width="3" 
+                                stroke-linecap="round" stroke-dasharray="100" 
+                                stroke-dashoffset="${100 - (r.skillScore || 0)}" 
+                                transform="rotate(-90 22 22)"/>
+                        <text x="22" y="26" text-anchor="middle" font-size="10" font-weight="600" fill="#4f46e5">
+                            ${r.skillScore || 0}%
+                        </text>
+                    </svg>
+                </div>
+            </td>
+            <td>
+                <div style="position: relative; width: 40px; height: 40px; margin: 0 auto;">
+                    <svg width="40" height="40" viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#10b981" stroke-width="3" 
+                                stroke-linecap="round" stroke-dasharray="100" 
+                                stroke-dashoffset="${100 - (r.experienceScore || 0)}" 
+                                transform="rotate(-90 22 22)"/>
+                        <text x="22" y="26" text-anchor="middle" font-size="10" font-weight="600" fill="#10b981">
+                            ${r.experienceScore || 0}%
+                        </text>
+                    </svg>
+                </div>
+            </td>
+            <td>
+                <div style="position: relative; width: 40px; height: 40px; margin: 0 auto;">
+                    <svg width="40" height="40" viewBox="0 0 44 44">
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#e5e7eb" stroke-width="3"/>
+                        <circle cx="22" cy="22" r="16" fill="none" stroke="#f59e0b" stroke-width="3" 
+                                stroke-linecap="round" stroke-dasharray="100" 
+                                stroke-dashoffset="${100 - (r.educationScore || 0)}" 
+                                transform="rotate(-90 22 22)"/>
+                        <text x="22" y="26" text-anchor="middle" font-size="10" font-weight="600" fill="#f59e0b">
+                            ${r.educationScore || 0}%
+                        </text>
+                    </svg>
+                </div>
+            </td>
+            <td>
+                <button class="action-button" onclick='openFullReport(${JSON.stringify(r)})'>
+                    View Report
+                </button>
+            </td>
+        `;
+        
+        resultTable.appendChild(row);
+    });
+    
+    // Add pagination controls
+    renderPaginationControls(totalPages);
+}
+
+function renderPaginationControls(totalPages) {
+    const paginationContainer = document.createElement('div');
+    paginationContainer.classList.add('pagination-container');
+    
+    for (let i = 1; i <= totalPages; i++) {
+        const pageButton = document.createElement('button');
+        pageButton.textContent = i;
+        pageButton.onclick = () => {
+            currentPage = i;
+            updateResultsDisplay();
+        };
+        
+        if (i === currentPage) {
+            pageButton.classList.add('active');
+        }
+        
+        paginationContainer.appendChild(pageButton);
+    }
+    
+    resultsSection.appendChild(paginationContainer);
+}
+
+/* ---------- REPORT MODAL ---------- */
+function viewReport(r) {
+    document.getElementById('reportModal').style.display = 'block';
+    document.getElementById('reportTitle').innerText =
+        r.resumeName + ' (' + r.matchPercent + '%)';
+
+    document.getElementById('matchedSkills').innerText =
+        r.matchedSkills.join(', ') || 'None';
+
+    document.getElementById('missingSkills').innerText =
+        r.missingSkills.join(', ') || 'None';
+}
+
+function closeReport() {
+    document.getElementById('reportModal').style.display = 'none';
+}
+
+/* ---------- HELPERS ---------- */
+function setLoading(v) {
+    analyzeBtn.disabled = v;
+    btnText.textContent = v ? 'Analyzing...' : '🔍 Analyze Match';
+    spinner.style.display = v ? 'block' : 'none';
+}
+
+function showError(msg) {
+    errorMessage.textContent = '⚠️ ' + msg;
+    errorMessage.classList.add('visible');
+}
+
+function hideError() {
+    errorMessage.classList.remove('visible');
+}
+function openFullReport(r) {
+    // Hide main content and show full report
+    document.querySelector('.main-content').style.display = 'none';
+    document.getElementById('resultsSection').style.display = 'none';
+    
+    const fullReport = document.getElementById('fullReport');
+    fullReport.style.display = 'block';
+    document.body.style.overflow = 'auto';
+
+    // Create a simple report content
+    const reportHTML = `
+    <div style="padding: 20px; max-width: 1200px; margin: 0 auto;">
+        <button onclick="closeFullReport()" 
+            style="
+                background: #1a56db;
+                color: white;
+                border: none;
+                padding: 10px 20px;
+                border-radius: 5px;
+                cursor: pointer;
+                margin-bottom: 20px;
+                font-size: 16px;
+            ">
+            ← Back to Results
+        </button>
+
+        <div style="background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <h2 style="color: #1a56db; margin-top: 0;">${r.resumeName || 'Resume Report'}</h2>
+            
+            <!-- Match Score -->
+            <div style="margin-bottom: 30px;">
+               <h3 style="color: #4b5563; margin-bottom: 10px;">Overall Match Score</h3>
+                <div style="
+                    background: #f8fafc;
+                    padding: 20px;
+                    border-radius: 8px;
+                    text-align: center;
+                ">
+                    <div style="
+                        font-size: 48px;
+                        font-weight: bold;
+                        color: #1a56db;
+                        margin: 10px 0;
+                    ">${r.matchPercent || 0}%</div>
+                    <div style="color: #6b7280;">Match Score</div>
+                </div>
+            </div>
+                        <!-- Candidate Details -->
+            <div class="candidate-details">
+                <h3 style="color: #4b5563; margin: 0 0 15px 0; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-user-circle"></i> Candidate Details
+                </h3>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="detail-text">
+                            <div class="detail-label">Full Name</div>
+                            <div class="detail-value" id="candidate-name">${r.candidateName || 'Not specified'}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div class="detail-text">
+                            <div class="detail-label">Email</div>
+                            <div class="detail-value" id="candidate-email">${r.email || 'Not specified'}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-phone"></i>
+                        </div>
+                        <div class="detail-text">
+                            <div class="detail-label">Phone</div>
+                            <div class="detail-value" id="candidate-phone">${r.phone || 'Not specified'}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div class="detail-text">
+                            <div class="detail-label">Location</div>
+                            <div class="detail-value" id="candidate-location">${r.location || 'Not specified'}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Breakdown -->
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #4b5563; margin-bottom: 15px;">Score Breakdown</h3>
+                <div style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                    gap: 15px;
+                    margin-bottom: 20px;
+                ">
+                    <!-- Skills Score -->
+                    <div style="
+                        background: #f8fafc;
+                        padding: 15px;
+                        border-radius: 8px;
+                        border-left: 4px solid #1a56db;
+                    ">
+                        <div style="font-weight: 600; color: #4b5563; margin-bottom: 10px;">Skills</div>
+                        <div style="
+                            height: 8px;
+                            background: #e5e7eb;
+                            border-radius: 4px;
+                            margin-bottom: 5px;
+                            overflow: hidden;
+                        ">
+                            <div style="
+                                width: ${r.skillScore || 0}%;
+                                height: 100%;
+                                background: #1a56db;
+                                border-radius: 4px;
+                            "></div>
+                        </div>
+                        <div style="text-align: right; font-weight: 600; color: #1a56db;">
+                            ${r.skillScore || 0}%
+                        </div>
+                    </div>
+
+                    <!-- Experience Score -->
+                    <div style="
+                        background: #f8fafc;
+                        padding: 15px;
+                        border-radius: 8px;
+                        border-left: 4px solid #10b981;
+                    ">
+                        <div style="font-weight: 600; color: #4b5563; margin-bottom: 10px;">Experience</div>
+                        <div style="
+                            height: 8px;
+                            background: #e5e7eb;
+                            border-radius: 4px;
+                            margin-bottom: 5px;
+                            overflow: hidden;
+                        ">
+                            <div style="
+                                width: ${r.experienceScore || 0}%;
+                                height: 100%;
+                                background: #10b981;
+                                border-radius: 4px;
+                            "></div>
+                        </div>
+                        <div style="text-align: right; font-weight: 600; color: #10b981;">
+                            ${r.experienceScore || 0}%
+                        </div>
+                    </div>
+
+                    <!-- Education Score -->
+                    <div style="
+                        background: #f8fafc;
+                        padding: 15px;
+                        border-radius: 8px;
+                        border-left: 4px solid #f59e0b;
+                    ">
+                        <div style="font-weight: 600; color: #4b5563; margin-bottom: 10px;">Education</div>
+                        <div style="
+                            height: 8px;
+                            background: #e5e7eb;
+                            border-radius: 4px;
+                            margin-bottom: 5px;
+                            overflow: hidden;
+                        ">
+                            <div style="
+                                width: ${r.educationScore || 0}%;
+                                height: 100%;
+                                background: #f59e0b;
+                                border-radius: 4px;
+                            "></div>
+                        </div>
+                        <div style="text-align: right; font-weight: 600; color: #f59e0b;">
+                            ${r.educationScore || 0}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Analysis -->
+            <div>
+                <h3 style="color: #4b5563; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb;">
+                    Skills Analysis
+                </h3>
+                
+                <div style="
+                    display: grid;
+                    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                    gap: 20px;
+                ">
+                    <!-- Matched Skills -->
+                    <div>
+                        <h4 style="
+                            color: #10b981;
+                            margin: 0 0 10px 0;
+                            display: flex;
+                            align-items: center;
+                            gap: 5px;
+                        ">
+                            <span>✅</span>
+                            <span>Matched Skills</span>
+                            <span style="
+                                background: #10b981;
+                                color: white;
+                                font-size: 12px;
+                                padding: 2px 8px;
+                                border-radius: 10px;
+                                margin-left: 5px;
+                            ">${(r.matchedSkills || []).length}</span>
+                        </h4>
+                        <div style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 8px;
+                        ">
+                            ${(r.matchedSkills || []).map(skill => `
+                                <span style="
+                                    background: #d1fae5;
+                                    color: #065f46;
+                                    padding: 4px 12px;
+                                    border-radius: 20px;
+                                    font-size: 14px;
+                                    white-space: nowrap;
+                                ">${skill}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Missing Skills -->
+                    <div>
+                        <h4 style="
+                            color: #ef4444;
+                            margin: 0 0 10px 0;
+                            display: flex;
+                            align-items: center;
+                            gap: 5px;
+                        ">
+                            <span>❌</span>
+                            <span>Missing Skills</span>
+                            <span style="
+                                background: #ef4444;
+                                color: white;
+                                font-size: 12px;
+                                padding: 2px 8px;
+                                border-radius: 10px;
+                                margin-left: 5px;
+                            ">${(r.missingSkills || []).length}</span>
+                        </h4>
+                        <div style="
+                            display: flex;
+                            flex-wrap: wrap;
+                            gap: 8px;
+                        ">
+                            ${(r.missingSkills || []).map(skill => `
+                            <span style="
+                                    background: #fee2e2;
+                                    color: #991b1b;
+                                    padding: 4px 12px;
+                                    border-radius: 20px;
+                                    font-size: 14px;
+                                    white-space: nowrap;
+                                ">${skill}</span>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            </div>
+                        <!-- Location Analysis -->
+            <div style="margin: 30px 0; padding: 20px; background: #f8fafc; border-radius: 8px;">
+                <h3 style="color: #4b5563; margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;">
+                    📍 Location Analysis
+                </h3>
+                <div style="margin-bottom: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span>Location Match</span>
+                        <span style="font-weight: 600;">${r.locationScore || 0}%</span>
+                    </div>
+                    <div style="height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden; margin-bottom: 20px;">
+                        <div style="
+                            width: ${r.locationScore || 0}%;
+                            height: 100%;
+                            background: ${r.locationScore === 100 ? '#10b981' : r.locationScore > 50 ? '#f59e0b' : '#ef4444'};
+                            border-radius: 4px;
+                        "></div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <div style="font-size: 14px; color: #6b7280; margin-bottom: 5px;">Job Locations</div>
+                            <div style="font-size: 15px; color: #111827; font-weight: 500; background: white; padding: 10px; border-radius: 6px; min-height: 40px;">
+                                ${r.jdLocations || 'Not specified'}
+                            </div>
+                        </div>
+                        <div>
+                            <div style="font-size: 14px; color: #6b7280; margin-bottom: 5px;">Your Locations</div>
+                            <div style="font-size: 15px; color: #111827; font-weight: 500; background: white; padding: 10px; border-radius: 6px; min-height: 40px;">
+                                ${r.resumeLocations || 'Not found'}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div style="margin-top: 30px; background: #f8fafc; padding: 20px; border-radius: 8px;">
+                <h3 style="color: #4b5563; margin: 0 0 20px 0; display: flex; align-items: center; gap: 8px;">
+                    📝 Recommendations
+                </h3>
+                
+                <div style="display: grid; gap: 15px;">
+                    ${r.missingSkills?.length > 0 ? `
+                        <div style="
+                            background: white;
+                            border-radius: 8px;
+                            padding: 15px;
+                            border-left: 4px solid #3b82f6;
+                        ">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <span style="font-size: 20px;">🚀</span>
+                                <h4 style="margin: 0; color: #1e40af; font-size: 16px;">Focus on Missing Skills</h4>
+                            </div>
+                            <p style="margin: 0; color: #4b5563; font-size: 14px; line-height: 1.5;">
+                                Consider developing these key skills: 
+                                <strong>${r.missingSkills.slice(0, 3).join(', ')}${r.missingSkills.length > 3 ? ', and more...' : ''}</strong>
+                            </p>
+                        </div>
+                    ` : ''}
+                    
+                    ${r.matchedSkills?.length > 0 ? `
+                        <div style="
+                            background: white;
+                            border-radius: 8px;
+                            padding: 15px;
+                            border-left: 4px solid #10b981;
+                        ">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                                <span style="font-size: 20px;">💪</span>
+                                <h4 style="margin: 0; color: #065f46; font-size: 16px;">Highlight Your Strengths</h4>
+                            </div>
+                            <p style="margin: 0; color: #4b5563; font-size: 14px; line-height: 1.5;">
+                                You have strong skills in: 
+                                <strong>${r.matchedSkills.slice(0, 5).join(', ')}${r.matchedSkills.length > 5 ? ', and more...' : ''}</strong>
+                            </p>
+                        </div>
+                    ` : ''}
+
+                    <div style="
+                        background: white;
+                        border-radius: 8px;
+                        padding: 15px;
+                        border-left: 4px solid #8b5cf6;
+                    ">
+                        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                            <span style="font-size: 20px;">📚</span>
+                            <h4 style="margin: 0; color: #5b21b6; font-size: 16px;">Learning Resources</h4>
+                        </div>
+                        <p style="margin: 0; color: #4b5563; font-size: 14px; line-height: 1.5;">
+                            Consider online learning platforms like Coursera, Udemy, or edX to develop missing skills.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>     
+    </div>`;
+    
+
+    // Set the content and scroll to top
+    document.getElementById('reportContent').innerHTML = reportHTML;
+    window.scrollTo(0, 0);
+}
+
+function closeFullReport() {
+  document.getElementById('fullReport').style.display = 'none';
+  document.querySelector('.main-content').style.display = 'grid';
+  document.getElementById('resultsSection').style.display = 'block';
+  document.body.style.overflow = ''; // Re-enable background scrolling
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderPaginationControls(totalPages) {
+    if (allResults.length <= resultsPerPage) return; // Don't show pagination if not needed
+    
+    const paginationContainer = document.createElement('div');
+    paginationContainer.className = 'pagination';
+    
+    // Previous button
+    const prevButton = document.createElement('button');
+    prevButton.innerHTML = '&laquo;';
+    prevButton.className = 'page-button';
+    prevButton.disabled = currentPage === 1;
+    prevButton.onclick = () => changePage(currentPage - 1);
+    
+    paginationContainer.appendChild(prevButton);
+    
+    // Page numbers
+    const maxVisiblePages = 5;
+    let startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
+    
+    if (endPage - startPage + 1 < maxVisiblePages) {
+        startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+    
+    if (startPage > 1) {
+        const firstPage = document.createElement('button');
+        firstPage.textContent = '1';
+        firstPage.className = 'page-button';
+        firstPage.onclick = () => changePage(1);
+        paginationContainer.appendChild(firstPage);
+        
+        if (startPage > 2) {
+            const ellipsis = document.createElement('span');
+            ellipsis.textContent = '...';
+            paginationContainer.appendChild(ellipsis);
+        }
+    }
+    
+    for (let i = startPage; i <= endPage; i++) {
+        const pageButton = document.createElement('button');
+        pageButton.textContent = i;
+        pageButton.className = `page-button ${i === currentPage ? 'active' : ''}`;
+        pageButton.onclick = () => changePage(i);
+        paginationContainer.appendChild(pageButton);
+    }
+    
+    if (endPage < totalPages) {
+        if (endPage < totalPages - 1) {
+            const ellipsis = document.createElement('span');
+            ellipsis.textContent = '...';
+            paginationContainer.appendChild(ellipsis);
+        }
+        
+        const lastPage = document.createElement('button');
+        lastPage.textContent = totalPages;
+        lastPage.className = 'page-button';
+        lastPage.onclick = () => changePage(totalPages);
+        paginationContainer.appendChild(lastPage);
+    }
+    
+    // Next button
+    const nextButton = document.createElement('button');
+    nextButton.innerHTML = '&raquo;';
+    nextButton.className = 'page-button';
+    nextButton.disabled = currentPage === totalPages;
+    nextButton.onclick = () => changePage(currentPage + 1);
+    
+    paginationContainer.appendChild(nextButton);
+    
+    // Add pagination below the table
+    const tableContainer = document.querySelector('.card:has(.results-table)');
+    const existingPagination = document.querySelector('.pagination');
+    if (existingPagination) {
+        tableContainer.replaceChild(paginationContainer, existingPagination);
+    } else {
+        tableContainer.appendChild(paginationContainer);
+    }
+}
+
+function changePage(page) {
+    if (page < 1 || page > Math.ceil(allResults.length / resultsPerPage)) return;
+    currentPage = page;
+    updateResultsDisplay();
+    window.scrollTo({ top: document.querySelector('.results-section').offsetTop, behavior: 'smooth' });
+}
+
+function renderSkillBadles(skills, type) {
+  return skills.map(s => `
+    <span class="badge ${type}">${s}</span>
+  `).join('');
+}
+// Add this code right before the closing
+document.addEventListener('DOMContentLoaded', function() {
+    // Create JD button click handler
+    const createJdBtn = document.getElementById('createJdBtn');
+    if (createJdBtn) {
+        createJdBtn.addEventListener('click', async function() {
+            console.log('Create JD button clicked');
+            // Collect form data
+            const jobTitle = document.getElementById('jobTitle').value;
+            const jobLocation = document.getElementById('jobLocation').value;
+            const minExperience = document.getElementById('minExperience').value;
+            const maxExperience = document.getElementById('maxExperience').value;
+            const minSalary = document.getElementById('minSalary').value;
+            const maxSalary = document.getElementById('maxSalary').value;
+            const jobDescription = document.getElementById('jobDescription').value;
+            const requiredSkills = document.getElementById('requiredSkills').value;
+            
+            // Debug: Log form data
+            console.log('Form data collected:', {
+                jobTitle,
+                jobLocation,
+                minExperience,
+                maxExperience,
+                minSalary,
+                maxSalary,
+                jobDescription: jobDescription.substring(0, 50) + '...', // Log first 50 chars
+                requiredSkills
+            });
+
+            // Create a text representation of the JD
+            const jdText = `Job Title: ${jobTitle}
+            Location: ${jobLocation}
+            Experience: ${minExperience} - ${maxExperience} years
+            Salary Range: $${minSalary} - $${maxSalary}
+
+            Job Description:
+            ${jobDescription}
+
+            Required Skills:
+            ${requiredSkills}`;
+
+            // Create a blob from the text
+            const jdBlob = new Blob([jdText], { type: 'text/plain' });
+            const jdFile = new File([jdBlob], 'job_description.txt', { type: 'text/plain' });
+
+            // Create form data
+            const formData = new FormData();
+            formData.append('jd', jdFile);
+            
+            // Add resume files if any are selected
+            const resumeInput = document.getElementById('resumeInput');
+            if (resumeInput.files.length > 0) {
+                for (let i = 0; i < resumeInput.files.length; i++) {
+                    formData.append('resumes', resumeInput.files[i]);
+                }
+                
+                try {
+                    // Show loading state
+                    setLoading(true);
+                    
+                    // Send to server for comparison
+                    console.log('Sending request to server...');
+                    const response = await fetch('/match', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    
+                    console.log('Response status:', response.status);
+                    const responseText = await response.text();
+                    console.log('Raw response:', responseText);
+                    
+                    if (!response.ok) {
+                        throw new Error(`Server responded with ${response.status}: ${responseText}`);
+                    }
+                    
+                    let data;
+                    try {
+                        data = JSON.parse(responseText);
+                        console.log('Parsed response data:', data);
+                    } catch (e) {
+                        console.error('Failed to parse response:', e);
+                        throw new Error('Invalid response from server');
+                    }
+                    
+                    if (data.success) {
+                        // Update results in the UI
+                        allResults = data.results;
+                        currentPage = 1;
+                        updateResultsDisplay();
+                        
+                        // Show success message
+                        showSuccessMessage('JD created successfully!');
+                        
+                        // Show the dashboard
+                        document.querySelector('.dashboard-section1').classList.add('visible');
+                        
+                        // Optionally, you can switch to the 'upload' tab
+                        document.querySelector('.tab-button').click();
+                        
+                        // Scroll to results
+                        document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                        throw new Error(data.error || 'Failed to process comparison');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showError(error.message || 'An error occurred while processing your request');
+                } finally {
+                    setLoading(false);
+                }
+            } else {
+                // No resumes selected, just show success for JD creation
+                showSuccessMessage('Job Description created successfully!');
+                
+                // Update dashboard with initial values
+                updateDashboard(0, 0, 0, 0);
+                
+                // Show the dashboard immediately
+                document.querySelector('.dashboard-section1').classList.add('visible');
+            }
+        });
+    }
+
+    // Update file upload handler to show success message
+    const jdFileInput = document.getElementById('jdFile');
+    if (jdFileInput) {
+        jdFileInput.addEventListener('change', function(e) {
+            if (e.target.files.length) {
+                handleJD(e.target.files[0]);
+                showSuccessMessage();
+            }
+        });
+    }
+
+    // Update the handleJD function to properly set selectedJD and show dashboard
+function handleJD(file) {
+    if (!file) return;
+    
+    selectedJD = file;  // Set the selectedJD variable
+    document.getElementById('fileName').textContent = '📄 ' + file.name;
+    
+    // Optional: If you want to read the file content
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const content = e.target.result;
+        console.log('File content:', content);
+    };
+    reader.readAsText(file);
+    hideError();
+    showSuccessMessage('JD file uploaded successfully!');
+    
+    // Update dashboard with initial values
+    updateDashboard(0, 0, 0, 0);
+    
+    // Show the dashboard immediately
+    document.querySelector('.dashboard-section1').classList.add('visible');
+}
+
+// Function to update dashboard values
+function updateDashboard(total, eligible, notEligible, topScore) {
+    document.getElementById('total-resumes').textContent = total;
+    document.getElementById('eligible-resumes').textContent = eligible;
+    document.getElementById('not-eligible-resumes').textContent = notEligible;
+    document.getElementById('top-score').textContent = `${topScore}%`;
+}
+
+    // Update the existing handleDrop function to show success message
+    const uploadBox = document.getElementById('jdFileUpload');
+    if (uploadBox) {
+        uploadBox.addEventListener('drop', function(e) {
+            e.preventDefault();
+            const dt = e.dataTransfer;
+            const files = dt.files;
+            if (files.length) {
+                const fileInput = document.getElementById('jdFile');
+                fileInput.files = files;
+                handleJD(files[0]);
+                document.getElementById('fileName').textContent = '📄 ' + files[0].name;
+                showSuccessMessage();
+            }
+        });
+    }
+     if (analyzeBtn) {
+        analyzeBtn.addEventListener('click', analyzeResumes);
+    }
+});
+// Add this code at the bottom of your script section, before the closing 
+// Function to set query in search box
+function setQuery(query) {
+    document.getElementById('aiSearchQuery').value = query;
+    // Auto-trigger search when clicking a suggestion
+    setTimeout(() => document.getElementById('analyzeQueryBtn').click(), 100);
+}
+
+// Search functionality
+// Update the analyzeQueryBtn click handler
+document.getElementById('analyzeQueryBtn').addEventListener('click', async function() {
+    const query = document.getElementById('aiSearchQuery').value.trim();
+    if (!query) {
+        showError('Please enter a search query');
+        return;
+    }
+
+    try {
+        setLoading(true);
+        const btn = this;
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+        btn.disabled = true;
+
+        // Get the resumes data (assuming it's stored in window.allResumes)
+        const resumes = window.allResumes || [];
+        if (resumes.length === 0) {
+            throw new Error('No resumes found. Please upload resumes first.');
+        }
+
+        // Process the search query
+        const searchResults = await searchResumes(query, resumes);
+        
+        if (searchResults.length === 0) {
+            showError('No matching resumes found. Try different keywords.');
+            return;
+        }
+
+        // Display results in the main results section
+        const resultsSection = document.getElementById('resultsSection');
+        if (resultsSection) {
+            // Clear previous results
+            resultsSection.innerHTML = '';
+            
+            // Create a card for each result
+            searchResults.forEach(resume => {
+                const card = createResumeCard(resume, query);
+                resultsSection.appendChild(card);
+            });
+        }
+
+        showSuccessMessage(`Found ${searchResults.length} matching resumes`);
+
+    } catch (error) {
+        console.error('Search error:', error);
+        showError(error.message || 'Failed to analyze resumes');
+    } finally {
+        const btn = document.getElementById('analyzeQueryBtn');
+        btn.innerHTML = '<i class="fas fa-search"></i> Analyze';
+        btn.disabled = false;
+        setLoading(false);
+    }
+});
+
+// Helper function to create a resume card
+function createResumeCard(resume, query, index) {
+    const row = document.createElement('tr');
+    const score = calculateMatchScore(resume, query);
+    const skills = resume.skills ? resume.skills.slice(0, 3).join(', ') : 'No skills listed';
+    const experience = resume.experience && resume.experience.length > 0 
+        ? `${resume.experience[0].title || 'N/A'} at ${resume.experience[0].company || 'N/A'}`
+        : 'No experience';
+    
+    const education = resume.education && resume.education.length > 0
+        ? `${resume.education[0].degree || ''} at ${resume.education[0].institution || ''}`
+        : 'No education';
+
+    row.innerHTML = `
+        <td>${index + 1}</td>
+        <td>
+            <div class="candidate-name">${resume.name || 'Unnamed Candidate'}</div>
+            <div class="candidate-email">${resume.email || ''}</div>
+        </td>
+        <td>
+            <div class="match-score">${Math.round(score)}%</div>
+            <div class="progress-bar">
+                <div class="progress" style="width: ${Math.round(score)}%"></div>
+            </div>
+        </td>
+        <td>${skills}</td>
+        <td>${experience}</td>
+        <td>${education}</td>
+        <td>
+            <button onclick="viewFullResume(${JSON.stringify(resume).replace(/"/g, '&quot;')})" 
+                    class="view-resume-btn">
+                <i class="fas fa-eye"></i> View
+            </button>
+        </td>
+    `;
+    
+    return row;
+}
+// Search function that works with any query
+function searchResumes(query, resumes) {
+    if (!query) return resumes;
+    
+    const searchTerm = query.toLowerCase();
+    const terms = searchTerm.split(' ').filter(term => term.length > 0);
+    
+    return resumes.filter(resume => {
+        const searchableText = [
+            resume.name || '',
+            resume.email || '',
+            resume.skills ? resume.skills.join(' ') : '',
+            resume.experience ? JSON.stringify(resume.experience) : '',
+            resume.education ? JSON.stringify(resume.education) : '',
+            resume.phone || ''
+        ].join(' ').toLowerCase();
+        
+        return terms.some(term => searchableText.includes(term));
+    });
+}
+
+// Display search results
+function displaySearchResults(results, query) {
+    const resultsSection = document.getElementById('searchResults');
+    if (!resultsSection) {
+        // Create results section if it doesn't exist
+        const container = document.querySelector('.ai-queries-container');
+        const resultsDiv = document.createElement('div');
+        resultsDiv.id = 'searchResults';
+        resultsDiv.style.marginTop = '20px';
+        container.appendChild(resultsDiv);
+    }
+
+    if (results.length === 0) {
+        document.getElementById('searchResults').innerHTML = `
+            <div class="no-results">
+                <p>No matching candidates found for: <strong>${query}</strong></p>
+                <p>Try different keywords or be more specific with your search terms.</p>
+            </div>
+        `;
+        return;
+    }
+
+    // Create results table
+    let html = `
+        <div class="search-results">
+            <h3>Search Results (${results.length} matches)</h3>
+            <p>Showing results for: <strong>${query}</strong></p>
+            <div class="results-grid">
+    `;
+
+    // Add each result
+    results.forEach((resume, index) => {
+        const score = calculateMatchScore(resume, query);
+        const skills = resume.skills ? resume.skills.slice(0, 5).join(', ') : 'No skills listed';
+        const experience = resume.experience && resume.experience.length > 0 
+            ? `${resume.experience[0].title || 'N/A'} at ${resume.experience[0].company || 'N/A'}`
+            : 'No experience listed';
+
+        html += `
+            <div class="result-card">
+                <div class="result-header">
+                    <h4>${resume.name || 'Unnamed Candidate'}</h4>
+                    <span class="match-score">${Math.round(score)}% Match</span>
+                </div>
+                <div class="result-details">
+                    <p><i class="fas fa-envelope"></i> ${resume.email || 'No email'}</p>
+                    <p><i class="fas fa-phone"></i> ${resume.phone || 'No phone'}</p>
+                    <p><i class="fas fa-briefcase"></i> ${experience}</p>
+                    <p><i class="fas fa-star"></i> ${skills}</p>
+                </div>
+                <div class="result-actions">
+                    <button onclick="viewFullResume(${JSON.stringify(resume).replace(/"/g, '&quot;')})" 
+                            class="view-resume-btn">
+                        <i class="fas fa-file-alt"></i> View Full Resume
+                    </button>
+                </div>
+            </div>
+        `;
+    });
+
+    html += `</div></div>`;
+    document.getElementById('searchResults').innerHTML = html;
+}
+
+// Calculate match score based on query
+function calculateMatchScore(resume, query) {
+    let score = 0;
+    const queryTerms = query.toLowerCase().split(' ').filter(term => term.length > 2);
+    const searchableText = [
+        resume.skills ? resume.skills.join(' ') : '',
+        resume.experience ? resume.experience.map(exp => 
+            `${exp.title || ''} ${exp.company || ''} ${exp.description || ''}`
+        ).join(' ') : ''
+    ].join(' ').toLowerCase();
+
+    // Calculate match percentage
+    const matches = queryTerms.filter(term => 
+        searchableText.includes(term)
+    ).length;
+
+    score = (matches / queryTerms.length) * 100;
+    return Math.min(Math.round(score), 100); // Cap at 100%
+}
+function safeParse(jsonString) {
+    try {
+        return JSON.parse(jsonString);
+    } catch (e) {
+        return jsonString;
+    }
+}
+
+// View full resume
+// View full resume
+function viewFullResume(resume) {
+    // If resume is a string, try to parse it as JSON
+    if (typeof resume === 'string') {
+        try {
+            resume = JSON.parse(resume);
+        } catch (e) {
+            console.error('Error parsing resume data:', e);
+            alert('Error loading resume data');
+            return;
+        }
+    }
+    // Create modal container
+    const modal = document.createElement('div');
+    modal.className = 'resume-modal';
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.8);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+        padding: 20px;
+    `;
+    // Create modal content
+    const modalContent = document.createElement('div');
+    modalContent.style.cssText = `
+        background: white;
+        padding: 30px;
+        border-radius: 8px;
+        max-width: 800px;
+        width: 100%;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+    `;
+    // Close button
+    const closeBtn = document.createElement('button');
+    closeBtn.innerHTML = '&times;';
+    closeBtn.style.cssText = `
+        position: absolute;
+        top: 10px;
+        right: 15px;
+        font-size: 24px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: #666;
+    `;
+    closeBtn.onclick = () => modal.remove();
+    // Function to safely get array data
+    const safeGetArray = (data) => {
+        if (!data) return [];
+        if (Array.isArray(data)) return data;
+        if (typeof data === 'string') {
+            try {
+                const parsed = JSON.parse(data);
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+        return [];
+    };
+    // Function to safely get object data
+    const safeGetObject = (data) => {
+        if (!data) return {};
+        if (typeof data === 'object' && !Array.isArray(data)) return data;
+        if (typeof data === 'string') {
+            try {
+                return JSON.parse(data) || {};
+            } catch {
+                return {};
+            }
+        }
+        return {};
+    };
+    // Process skills
+    const skills = safeGetArray(resume.skills);
+    
+    // Process experience
+    const experiences = safeGetArray(resume.experience).map(exp => {
+        if (typeof exp === 'string') {
+            try {
+                return safeGetObject(exp);
+            } catch {
+                return { title: exp };
+            }
+        }
+        return exp;
+    });
+    // Process education
+    const education = safeGetArray(resume.education).map(edu => {
+        if (typeof edu === 'string') {
+            try {
+                return safeGetObject(edu);
+            } catch {
+                return { degree: edu };
+            }
+        }
+        return edu;
+    });
+    // Generate HTML content
+    const content = `
+        <h2 style="margin-top: 0; color: #4f46e5; border-bottom: 2px solid #eef2ff; padding-bottom: 10px; margin-bottom: 20px;">
+            ${resume.name || 'Resume'}
+        </h2>
+        
+        <div style="margin-bottom: 25px; background: #f9fafb; padding: 15px; border-radius: 8px;">
+            ${resume.email ? `<p style="margin: 5px 0;"><i class="fas fa-envelope" style="color: #6b7280; width: 20px;"></i> ${resume.email}</p>` : ''}
+            ${resume.phone ? `<p style="margin: 5px 0;"><i class="fas fa-phone" style="color: #6b7280; width: 20px;"></i> ${resume.phone}</p>` : ''}
+        </div>
+        
+        ${skills.length > 0 ? `
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #4f46e5; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; font-size: 1.1em;">
+                <i class="fas fa-tools" style="margin-right: 8px;"></i>Skills
+            </h3>
+            <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px;">
+                ${skills.map(skill => `
+                    <span style="
+                        background: #eef2ff;
+                        color: #4f46e5;
+                        padding: 4px 12px;
+                        border-radius: 9999px;
+                        font-size: 14px;
+                        white-space: nowrap;
+                    ">${skill}</span>
+                `).join('')}
+            </div>
+        </div>
+        ` : ''}
+        
+        ${experiences.length > 0 ? `
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #4f46e5; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; font-size: 1.1em;">
+                <i class="fas fa-briefcase" style="margin-right: 8px;"></i>Experience
+            </h3>
+            ${experiences.map(exp => `
+                <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f3f4f6;">
+                    <div style="font-weight: 600; color: #1f2937; font-size: 1.05em;">${exp.title || 'Unspecified Position'}</div>
+                    <div style="color: #4b5563; margin: 4px 0; font-size: 0.95em;">
+                        ${exp.company || ''} 
+                        ${exp.dates ? `<span style="color: #6b7280;">• ${exp.dates}</span>` : ''}
+                    </div>
+                    ${exp.description ? `
+                        <div style="color: #4b5563; font-size: 0.95em; line-height: 1.5; margin-top: 8px;">
+                            ${exp.description}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('')}
+        </div>
+        ` : ''}
+        
+        ${education.length > 0 ? `
+        <div style="margin-bottom: 25px;">
+            <h3 style="color: #4f46e5; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; font-size: 1.1em;">
+                <i class="fas fa-graduation-cap" style="margin-right: 8px;"></i>Education
+            </h3>
+            ${education.map(edu => `
+                <div style="margin-bottom: 10px;">
+                    <div style="font-weight: 600; color: #1f2937; font-size: 1.05em;">
+                        ${edu.degree || 'Unspecified Degree'}
+                    </div>
+                    <div style="color: #4b5563; font-size: 0.95em;">
+                        ${edu.institution || ''}
+                        ${edu.dates ? `<span style="color: #6b7280;">• ${edu.dates}</span>` : ''}
+                    </div>
+                    ${edu.field ? `<div style="color: #6b7280; font-size: 0.9em; margin-top: 2px;">${edu.field}</div>` : ''}
+                </div>
+            `).join('')}
+        </div>
+        ` : ''}
+    `;
+    modalContent.innerHTML = content;
+    modalContent.prepend(closeBtn);
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+}
+async function analyzeResumes(event) {
+    if (event) event.preventDefault();
+
+    const query = document.getElementById('aiSearchQuery').value.trim();
+    const btn = document.getElementById('analyzeQueryBtn');
+    
+    if (!query) {
+        if (event) {
+        }
+        return;
+    }
+
+    try {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Analyzing...';
+
+        // Get all resumes from the existing table
+        const resultsTable = document.querySelector('.results-table tbody');
+        if (!resultsTable || resultsTable.rows.length === 0) {
+            // If no table exists, try to get resumes from window.allResumes
+            if (window.allResumes && window.allResumes.length > 0) {
+                // Create a new table if it doesn't exist
+                const resultsSection = document.getElementById('resultsSection');
+                if (resultsSection) {
+                    resultsSection.innerHTML = `
+                        <div class="card">
+                            <h2>Search Results</h2>
+                            <div class="table-responsive">
+                                <table class="results-table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Candidate</th>
+                                            <th>Match</th>
+                                            <th>Skills</th>
+                                            <th>Experience</th>
+                                            <th>Education</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+                resultsTable = document.querySelector('.results-table tbody');
+            } else {
+                throw new Error();
+            }
+        }
+
+        // Get all resume data from the table or use window.allResumes
+        let allResumes = [];
+        if (resultsTable.rows.length > 0) {
+            allResumes = Array.from(resultsTable.rows).map(row => {
+                if (row.dataset.resume) {
+                    return JSON.parse(row.dataset.resume);
+                }
+                return null;
+            }).filter(Boolean);
+        } else if (window.allResumes && window.allResumes.length > 0) {
+            allResumes = window.allResumes;
+        }
+
+        if (allResumes.length === 0) {
+            throw new Error('No valid resume data found. Please re-analyze your resumes.');
+        }
+
+        // Filter resumes based on search query
+        const searchResults = searchResumes(query, allResumes);
+        
+        if (searchResults.length === 0) {
+            showError('No matching resumes found. Try different keywords.');
+            return;
+        }
+
+        // Clear existing rows
+        resultsTable.innerHTML = '';
+
+        // Add filtered results back to the table
+        searchResults.forEach((resume, index) => {
+            const row = document.createElement('tr');
+            row.dataset.resume = JSON.stringify(resume);
+            
+            const numberCell = document.createElement('td');
+            numberCell.textContent = index + 1;
+            
+            const nameCell = document.createElement('td');
+            nameCell.innerHTML = `
+                <div class="candidate-name">${resume.name || 'Unnamed Candidate'}</div>
+                <div class="candidate-email">${resume.email || ''}</div>
+            `;
+            
+            const matchCell = document.createElement('td');
+            const score = calculateMatchScore(resume, query);
+            matchCell.innerHTML = `
+                <div class="match-score">${Math.round(score)}%</div>
+                <div class="progress-bar">
+                    <div class="progress" style="width: ${Math.round(score)}%"></div>
+                </div>
+            `;
+            
+            const skillsCell = document.createElement('td');
+            skillsCell.textContent = resume.skills ? resume.skills.slice(0, 3).join(', ') : 'No skills listed';
+            
+            const expCell = document.createElement('td');
+            expCell.textContent = resume.experience && resume.experience.length > 0 
+                ? `${resume.experience[0].title || 'N/A'} at ${resume.experience[0].company || 'N/A'}` 
+                : 'No experience';
+            
+            const eduCell = document.createElement('td');
+            eduCell.textContent = resume.education && resume.education.length > 0
+                ? `${resume.education[0].degree || ''} at ${resume.education[0].institution || ''}`
+                : 'No education';
+            
+            const actionCell = document.createElement('td');
+            const viewBtn = document.createElement('button');
+            viewBtn.className = 'view-resume-btn';
+            viewBtn.innerHTML = '<i class="fas fa-eye"></i> View';
+            viewBtn.onclick = () => viewFullResume(resume);
+            actionCell.appendChild(viewBtn);
+            
+            row.append(numberCell, nameCell, matchCell, skillsCell, expCell, eduCell, actionCell);
+            resultsTable.appendChild(row);
+        });
+
+        // Show success message using the global function
+        if (typeof showSuccessMessage === 'function') {
+            showSuccessMessage(`Found ${searchResults.length} matching resumes`);
+        }
+
+    } catch (error) {
+        console.error('Search error:', error);
+        showError(error.message || 'Failed to analyze resumes. Please try again.');
+    } finally {
+        const btn = document.getElementById('analyzeQueryBtn');
+        if (btn) {
+            btn.innerHTML = '<i class="fas fa-search"></i> Analyze';
+            btn.disabled = false;
+        }
+    }
+}
+// Global success message function
+function showSuccessMessage(message = '') {
+    const successMessage = document.getElementById('successMessage');
+    if (!successMessage) {
+        console.warn('Success message element not found');
+        return;
+    }
+    
+    // Update message text if provided
+    if (message) {
+        const messageText = successMessage.querySelector('span:last-child');
+        if (messageText) {
+            messageText.textContent = message;
+        }
+    }
+    
+    // Show the message
+    successMessage.style.display = 'flex';
+    setTimeout(() => {
+        successMessage.classList.add('show');
+    }, 10);
+    
+    // Hide the message after 5 seconds
+    setTimeout(() => {
+        successMessage.classList.remove('show');
+        setTimeout(() => {
+            successMessage.style.display = 'none';
+        }, 300);
+    }, 5000);
+}
+</script>
+</body>
+</html>
